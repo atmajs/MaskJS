@@ -4,7 +4,7 @@ import { _renderPlaceholder, _compo_initAndBind } from '../utils';
 import { ALoopBoundStatement } from '../base/ALoopBoundStatement';
 import '@core/statements/exports'
 import { StatementFor } from '@core/statements/for';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 import { IComponent } from '@compo/model/IComponent';
 import { compo_fragmentInsert } from '@binding/utils/compo';
 import { dom_insertAfter } from '@binding/utils/dom';

@@ -4,20 +4,24 @@ import { parser_warn, parser_error } from '@core/util/reporters';
 import { custom_Parsers, custom_Parsers_Transform } from '@core/custom/exports';
 import { cursor_skipWhitespaceBack, cursor_groupEnd, cursor_skipWhitespace, cursor_refEnd } from '../cursor';
 import { parser_parseHtmlPartial } from '../html/parser';
-import { 
-    go_tag, 
-    state_tag, 
-    state_attr, 
-    go_propVal, 
-    state_literal, 
-    go_up, go_attrVal, 
-    go_attrHeadVal, 
-    state_prop, 
-    interp_code_START, 
-    interp_code_OPEN, 
-    interp_code_CLOSE 
+import {
+    go_tag,
+    state_tag,
+    state_attr,
+    go_propVal,
+    state_literal,
+    go_up, go_attrVal,
+    go_attrHeadVal,
+    state_prop,
+    interp_code_START,
+    interp_code_OPEN,
+    interp_code_CLOSE
 } from '../const';
 import { parser_ensureTemplateFunction } from '../interpolation';
+
+import { IDomFragment, INode } from '@core/dom/NodeType';
+
+
 
 
 
@@ -28,26 +32,45 @@ import { parser_ensureTemplateFunction } from '../interpolation';
  * @memberOf mask
  * @method parse
  */
-export function parser_parse(template, filename?) {
-    var current: any = new Dom.Fragment(),
-        fragment = current,
-        state = go_tag,
-        last = state_tag,
-        index = 0,
-        length = template.length,
-        classNames,
-        token,
-        tokenIndex,
-        key,
-        value,
-        next,
-        c, // charCode
-        start,
-        nextC,
-        sourceIndex;
+export function parser_parse(template: string, optsOrFilename?: string | { filename?: string, positions?: boolean  }) {
+    let options = {
+        filename: null,
+        positions: false,
+    };
+    if (optsOrFilename != null) {
+        if (typeof optsOrFilename === 'string') {
+            options.filename = optsOrFilename;
+        } else {
+            options.filename = optsOrFilename.filename;
+            options.positions = optsOrFilename.positions;
+        }
+    }
+    let current: INode = new Dom.Fragment();
+    let fragment = current as IDomFragment;
+    let state = go_tag;
+    let last = state_tag;
+    let index = 0;
+    let length = template.length;
+    let classNames: string;
+    let token: string;
+    let tokenPosition: number;
+    let key: string;
+    let keyPosition: number;
+    let keyType: string;
+
+    let value: string;
+    let next: INode;
+    let c: number; // charCode
+    let start: number;
+    let nextC: number;
+    let sourceIndex: number;
 
     fragment.source = template;
-    fragment.filename = filename;
+    fragment.filename = options.filename;
+
+    const withPositions = options.positions;
+    const withComments = withPositions;
+
     outer: while (true) {
 
         while (index < length && (c = template.charCodeAt(index)) < 33) {
@@ -59,15 +82,22 @@ export function parser_parse(template, filename?) {
             // /
             nextC = template.charCodeAt(index + 1);
             if (nextC === 47) {
+                let start = index;
                 // inline (/)
                 index++;
                 while (c !== 10 && c !== 13 && index < length) {
                     // goto newline
                     c = template.charCodeAt(++index);
                 }
+                if (withComments) {
+                    let node = new Dom.CommentNode(template.substring(start, index), current);
+                    node.sourceIndex = start;
+                    current.nodes.push(node);
+                }
                 continue;
             }
             if (nextC === 42) {
+                let start = index;
                 // block (*)
                 index = template.indexOf('*/', index + 2) + 2;
                 if (index === 1) {
@@ -76,19 +106,26 @@ export function parser_parse(template, filename?) {
                     // endif
                     index = length;
                 }
+                if (withComments) {
+                    let node = new Dom.CommentNode(template.substring(start, index), current);
+                    node.sourceIndex = start;
+                    current.nodes.push(node);
+                }
                 continue;
             }
         }
 
         if (last === state_attr) {
             if (classNames != null) {
-                current.attr['class'] = parser_ensureTemplateFunction(classNames);
+                current.attr['class'] = parser_ensureTemplateFunction(classNames, withPositions);
                 classNames = null;
             }
             if (key != null) {
+                if (withPositions == true) {
+                    position_addAttribute(current, key, value, 'attribute', index);
+                }
                 current.attr[key] = key;
-                key = null;
-                token = null;
+                key = keyType = token = null;
             }
         }
 
@@ -98,6 +135,8 @@ export function parser_parse(template, filename?) {
 
                 if (key == null) {
                     key = token;
+                    keyType = 'attribute';
+                    keyPosition = tokenPosition;
                 } else {
                     value = token;
                 }
@@ -105,11 +144,16 @@ export function parser_parse(template, filename?) {
                 if (key != null && value != null) {
                     if (key !== 'class') {
                         current.attr[key] = value;
+                        if (withPositions == true) {
+                            position_addAttribute(current, key, value, keyType ?? 'attribute', keyPosition);
+                        }
                     } else {
                         classNames = classNames == null ? value : classNames + ' ' + value;
+                        if (withPositions == true) {
+                            position_addAttribute(current, key, value, keyType ?? 'class', keyPosition);
+                        }
                     }
-                    key = null;
-                    value = null;
+                    key = keyType = value = null;
                 }
             }
             else if (state === go_propVal) {
@@ -120,10 +164,13 @@ export function parser_parse(template, filename?) {
                     current.props = {};
                 }
                 current.props[key] = token;
+                if (withPositions == true) {
+                    position_addAttribute(current, key, token, 'property', index);
+                }
+
                 state = state_attr;
                 last = go_propVal;
-                token = null;
-                key = null;
+                key = keyType = token = null;
                 continue;
             }
             else if (last === state_tag) {
@@ -131,28 +178,29 @@ export function parser_parse(template, filename?) {
                 //next = custom_Tags[token] != null
                 //	? new Component(token, current, custom_Tags[token])
                 //	: new Node(token, current);
-                var parser = custom_Parsers[token];
+                let parser = custom_Parsers[token];
                 if (parser != null) {
                     // Parser should return: [ parsedNode, nextIndex, nextState ]
-                    var tuple: any[] = parser(
+                    let tuple: any[] = parser(
                         template
                         , index
                         , length
                         , current
+                        , options
                     );
-                    var node = tuple[0],
-                        nextState = tuple[2];
+                    let node = tuple[0];
+                    let nextState = tuple[2];
 
                     index = tuple[1];
                     state = nextState === 0
                         ? go_tag
                         : nextState;
                     if (node != null) {
-                        node.sourceIndex = tokenIndex;
+                        node.sourceIndex = tokenPosition;
 
-                        var transform = custom_Parsers_Transform[token];
+                        let transform = custom_Parsers_Transform[token];
                         if (transform != null) {
-                            var x = transform(current, node);
+                            let x = transform(current, node);
                             if (x != null) {
                                 // make the current node single, to exit this and the transformed node on close
                                 current.__single = true;
@@ -177,7 +225,7 @@ export function parser_parse(template, filename?) {
 
 
                 next = new Dom.Node(token, current);
-                next.sourceIndex = tokenIndex;
+                next.sourceIndex = tokenPosition;
 
                 current.appendChild(next);
                 current = next;
@@ -203,7 +251,7 @@ export function parser_parse(template, filename?) {
         if (index >= length) {
             if (state === state_attr) {
                 if (classNames != null) {
-                    current.attr['class'] = parser_ensureTemplateFunction(classNames);
+                    current.attr['class'] = parser_ensureTemplateFunction(classNames, withPositions);
                 }
                 if (key != null) {
                     current.attr[key] = key;
@@ -234,8 +282,8 @@ export function parser_parse(template, filename?) {
                 if (state !== go_tag) {
                     break;
                 }
-                var tuple = parser_parseHtmlPartial(template, index, true);
-                var node = tuple[0];
+                let tuple = parser_parseHtmlPartial(template, index, true);
+                let node = tuple[0];
 
                 node.sourceIndex = index;
                 index = tuple[1];
@@ -291,7 +339,7 @@ export function parser_parse(template, filename?) {
                 }
                 index++;
 
-                var isEscaped = false,
+                let isEscaped = false,
                     isUnescapedBlock = false,
                     _char = c === 39 ? "'" : '"';
 
@@ -322,7 +370,7 @@ export function parser_parse(template, filename?) {
                     }
                 }
 
-                tokenIndex = start;
+                tokenPosition = start;
                 token = template.substring(start, index);
 
                 if (isEscaped === true) {
@@ -330,7 +378,7 @@ export function parser_parse(template, filename?) {
                 }
 
                 if (state !== state_attr || key !== 'class') {
-                    token = parser_ensureTemplateFunction(token);
+                    token = parser_ensureTemplateFunction(token, withPositions) as any;
                 }
                 index += isUnescapedBlock ? 3 : 1;
                 continue;
@@ -339,7 +387,7 @@ export function parser_parse(template, filename?) {
             last = state_tag;
             state = state_tag;
             if (c === 46 /* . */ || c === 35 /* # */) {
-                tokenIndex = index;
+                tokenPosition = index;
                 token = 'div';
                 continue;
             }
@@ -351,8 +399,8 @@ export function parser_parse(template, filename?) {
                     index = length;
                     continue;
                 }
-                var expr = template.substring(start, index);
-                var deco = new Dom.DecoratorNode(expr, current);
+                let expr = template.substring(start, index);
+                let deco = new Dom.DecoratorNode(expr, current);
                 deco.sourceIndex = start;
                 current.appendChild(deco);
 
@@ -375,12 +423,16 @@ export function parser_parse(template, filename?) {
                 // .
                 index++;
                 key = 'class';
+                keyPosition = index;
+                keyType = 'dot';
                 state = go_attrHeadVal;
             }
             else if (c === 35) {
                 // #
                 index++;
                 key = 'id';
+                keyPosition = index;
+                keyType = 'hash';
                 state = go_attrHeadVal;
             }
             else if (c === 61) {
@@ -403,14 +455,14 @@ export function parser_parse(template, filename?) {
             }
             else if (c === 91 /*[*/) {
                 ++index;
-                key = token = null;
+                key = keyType = keyPosition = token = null;
                 state = state_prop;
                 continue;
             }
             else {
 
                 if (key != null) {
-                    tokenIndex = index;
+                    tokenPosition = index;
                     token = key;
                     continue;
                 }
@@ -425,7 +477,7 @@ export function parser_parse(template, filename?) {
 
         /* TOKEN */
         if (state === state_prop) {
-            tokenIndex = start = index;
+            tokenPosition = start = index;
             while (index < length) {
                 index = cursor_refEnd(template, index, length);
                 if (index === start) {
@@ -437,7 +489,9 @@ export function parser_parse(template, filename?) {
                     start = ++index;
                     continue;
                 }
-                key = template.substring(tokenIndex, index);
+                key = template.substring(tokenPosition, index);
+                keyPosition = tokenPosition;
+                keyType = 'prop';
 
                 if (c <= 32) {
                     index = cursor_skipWhitespace(template, index, length);
@@ -462,7 +516,7 @@ export function parser_parse(template, filename?) {
             }
         }
 
-        var isInterpolated = false;
+        let isInterpolated = false;
 
         start = index;
         while (index < length) {
@@ -470,7 +524,7 @@ export function parser_parse(template, filename?) {
             c = template.charCodeAt(index);
 
             if (c === interp_code_START) {
-                var nextC = template.charCodeAt(index + 1);
+                let nextC = template.charCodeAt(index + 1);
                 if (nextC === interp_code_OPEN) {
                     isInterpolated = true;
                     index = 1 + cursor_groupEnd(
@@ -522,7 +576,7 @@ export function parser_parse(template, filename?) {
         }
 
         token = template.substring(start, index);
-        tokenIndex = start;
+        tokenPosition = start;
         if (token === '') {
             parser_warn('String expected', template, index, c, state);
             break;
@@ -539,7 +593,7 @@ export function parser_parse(template, filename?) {
             }
             if (state === state_attr) {
                 if (key === 'id' || last === go_attrVal) {
-                    token = parser_ensureTemplateFunction(token);
+                    token = parser_ensureTemplateFunction(token, withPositions) as any;
                 }
                 else if (key !== 'class') {
                     // interpolate class later
@@ -564,7 +618,7 @@ export function parser_parse(template, filename?) {
     }
 
     // if DEBUG
-    var parent = current.parent;
+    let parent = current.parent;
     if (parent != null &&
         parent !== fragment &&
         parent.__single !== true &&
@@ -575,11 +629,21 @@ export function parser_parse(template, filename?) {
     // endif
 
 
-    var nodes = fragment.nodes;
+    let nodes = fragment.nodes;
     return nodes != null && nodes.length === 1
         ? nodes[0]
         : fragment
         ;
 };
 
-
+function position_addAttribute(node: INode, key: string, value: string | Function, type,  pos: number): void {
+    if (node.attributes == null) {
+        node.attributes = [];
+    }
+    node.attributes.push({
+        name: key,
+        value: typeof value === 'function' ? value() : value,
+        type,
+        pos: pos,
+    });
+}

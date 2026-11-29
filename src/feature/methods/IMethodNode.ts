@@ -1,4 +1,4 @@
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 export interface IMethodNode extends INode {
     name: string

@@ -13,7 +13,7 @@ import {
 } from './scope-vars';
 
 import { is_String } from '@utils/is';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 export type TNodeType = typeof type_Body
     | typeof type_Statement

@@ -9,9 +9,9 @@ createParser('define');
 createParser('let');
 
 function createParser(tagName) {
-    custom_Parsers[tagName] = function (str, i, imax, parent) {
+    custom_Parsers[tagName] = function (str, i, imax, parent, options) {
         var node = new DefineNode(tagName, parent);
-        var end = lex_(str, i, imax, node);
+        var end = lex_(str, i, imax, node, null, options);
         return [node, end, go_tag];
     };
 }

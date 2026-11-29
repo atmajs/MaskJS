@@ -7,7 +7,7 @@ import { ISubscription } from '@project/expression/src/class/ISubscription';
 import { el_renderPlaceholder } from '@core/statements/utils';
 import { ICompo } from '@compo/compo/Compo';
 import { arr_createRefs } from '../loop/utils';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 import { IComponent } from '@compo/model/IComponent';
 import { dom_insertAfter } from '@binding/utils/dom';
 

@@ -14,7 +14,7 @@ import { build_compoFactory } from './build_component';
 import { build_textFactory } from './build_textNode';
 import { IBuilderConfig } from './IBuilderConfig';
 import { BuilderData } from '../BuilderData';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 /**
  * @param {MaskNode} node

@@ -23,7 +23,7 @@ class ContentNode extends Dom.Node {
     stringify (stream) {
         stream.processHead(this);
 
-        var body = this.content;
+        let body = this.content;
         if (body == null) {
             stream.print(';');
             return;
@@ -38,12 +38,12 @@ class ContentNode extends Dom.Node {
     }
 };
 
-var COUNTER = 0;
-var PRFX = '_cm_';
+let COUNTER = 0;
+let PFX = '_cm_';
 
 function createParser(name, transform?) {
     return function (str, i, imax, parent) {
-        var start = i,
+        let start = i,
             end,
             attr,
             hasBody,
@@ -61,13 +61,13 @@ function createParser(name, transform?) {
         }
 
         attr = parser_parseAttr(str, start, i);
-        for (var key in attr) {
+        for (let key in attr) {
             attr[key] = parser_ensureTemplateFunction(attr[key]);
         }
 
         if (c === 62) {
-            var nextI = cursor_skipWhitespace(str, i + 1, imax);
-            var nextC = str.charCodeAt(nextI);
+            let nextI = cursor_skipWhitespace(str, i + 1, imax);
+            let nextC = str.charCodeAt(nextI);
             if (nextC !== 34 && nextC !== 39){
                 // "'
                 let node = new Dom.Node(name, parent);
@@ -87,7 +87,7 @@ function createParser(name, transform?) {
                 body = str.substring(i, end);
             }
             if (c === 62) {
-                var tuple = parser_parseLiteral(str, i, imax);
+                let tuple = parser_parseLiteral(str, i, imax);
                 if (tuple == null) {
                     return null;
                 }
@@ -110,21 +110,21 @@ function createParser(name, transform?) {
             }
         }
 
-        var node = new ContentNode(name, parent);
+        let node = new ContentNode(name, parent);
         node.content = body;
         node.attr = attr;
-        node.id = PRFX + (++COUNTER);
+        node.id = PFX + (++COUNTER);
         return [ node, end + 1, 0 ];
     };
 }
 
 
-function preprocess(name, body) {
-    var fn = __cfg.preprocessor[name];
+function preprocess(name: 'script' | 'style', body: string) {
+    let fn = __cfg.preprocessor[name];
     if (fn == null) {
         return body;
     }
-    var result = fn(body);
+    let result = fn(body);
     if (result == null) {
         log_error('Preprocessor must return a string');
         return body;

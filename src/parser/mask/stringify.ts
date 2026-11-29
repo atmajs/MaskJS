@@ -200,7 +200,7 @@ var Stream = class_create({
                     continue;
                 }
                 str += ' [' + key;
-                
+
                 if (is_Function(val)) {
                     val = val();
                 }
@@ -236,7 +236,7 @@ var Stream = class_create({
     },
 
     newline: function(){
-        this.format('\n');			
+        this.format('\n');
     },
     openBlock: function(c){
         this.indent++;
@@ -286,7 +286,7 @@ var Stream = class_create({
                 this.print(arg.type);
             }
         }
-    }		
+    }
 });
 
 var HtmlStreamWriter = class_create({
@@ -468,7 +468,7 @@ function getString(mix) {
     return mix == null ? null : (is_Function(mix) ? mix() : mix);
 }
 
-	
+
 
 export function format_Classes (cls){
         if (cls.indexOf('[') === -1) {
@@ -490,7 +490,7 @@ export function format_Classes (cls){
                 }
             }
             str += '.' + cls.substring(start, i);
-        }					
+        }
         return str;
     };
     function raw(str) {

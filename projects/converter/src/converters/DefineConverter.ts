@@ -1,4 +1,4 @@
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 import { MethodConverter } from './MethodConverter';
 import { interpolate } from '../utils/interpolate';
 import { mask_stringify } from '@core/parser/mask/stringify';

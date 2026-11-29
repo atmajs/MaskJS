@@ -1,3 +1,4 @@
+import { arr_flatten } from '@utils/arr';
 import {
     cursor_skipWhitespace,
     cursor_tokenEnd,
@@ -32,13 +33,24 @@ export const token_Const = create("Const", {
 export const token_Var = create("Var", {
     constructor: function (name) {
         this.token = name;
-        this.setter = generateSetter(name);
     },
-    consume: function (str, i, imax, out) {
+    setter (out, value, pos, options) {
+        out[this.token] = value;
+        if (options?.positions === true) {
+            out.attributes ??= [];
+            out.attributes.push({
+                type: "var",
+                name: this.token,
+                value: value,
+                pos: pos
+            });
+        }
+    },
+    consume: function (str, i, imax, out, options) {
         var end = cursor_tokenEnd(str, i, imax);
         if (end === i) return i;
 
-        this.setter(out, str.substring(i, end));
+        this.setter(out, str.substring(i, end), i, options);
         return end;
     },
 });
@@ -53,7 +65,8 @@ export const token_Var = create("Var", {
 export const token_ExtendedVar = create("ExtendedVar", {
     constructor: function (name, rgx) {
         this.token = rgx;
-        this.setter = generateSetter(name);
+        this.name = name;
+
         if (rgx.charCodeAt(0) === 42) {
             // *
             if (rgx === "*") {
@@ -68,31 +81,43 @@ export const token_ExtendedVar = create("ExtendedVar", {
         }
         this.rgx = new RegExp(rgx, "g");
     },
-    consumeAll: function (str, i, imax, out) {
-        this.setter(out, str.substring(i));
+    setter (out, value, pos, options) {
+        out[this.name] = value;
+        if (options?.positions === true) {
+            out.attributes ??= [];
+            out.attributes.push({
+                type: "extendedVar",
+                name: this.name,
+                value: value,
+                pos: pos
+            });
+        }
+    },
+    consumeAll: function (str, i, imax, out, options) {
+        this.setter(out, str.substring(i), i, options);
         return imax;
     },
-    consumeGroup: function (str, i, imax, out) {
+    consumeGroup: function (str, i, imax, out, options) {
         var start = this.token.charCodeAt(1),
             end = this.token.charCodeAt(2);
         if (str.charCodeAt(i) !== start) {
-            return token_Var.prototype.consume.call(this, str, i, imax, out);
+            return token_Var.prototype.consume.call(this, str, i, imax, out, options);
         }
 
         var end = cursor_groupEnd(str, ++i, imax, start, end);
         if (end === i) return i;
 
-        this.setter(out, str.substring(i, end));
+        this.setter(out, str.substring(i, end), i, options);
         return end + 1;
     },
-    consume: function (str, i, imax, out) {
+    consume: function (str, i, imax, out, options) {
         this.rgx.lastIndex = i;
         // @TODO: use sticky
         var match = this.rgx.exec(str);
         if (match == null || match.index !== i) return i;
 
         var x = match[0];
-        this.setter(out, x);
+        this.setter(out, x, match.index, options);
         return i + x.length;
     },
 });
@@ -102,9 +127,21 @@ export const token_CustomVar = create("CustomVar", {
     constructor: function (name, consumer) {
         this.fn = Consumers[consumer];
         this.token = name;
-        this.setter = generateSetter(name);
+        this.name = name;
     },
-    consume: function (str, i, imax, out) {
+    setter (out, value, pos, options) {
+        out[this.name] = value;
+        if (options?.positions === true) {
+            out.attributes ??= [];
+            out.attributes.push({
+                type: "customVar",
+                name: this.name,
+                value: value,
+                pos: pos
+            });
+        }
+    },
+    consume: function (str, i, imax, out, options) {
         var start = i;
         for (; i < imax; i++) {
             if (this.fn(str.charCodeAt(i)) === false) {
@@ -114,7 +151,7 @@ export const token_CustomVar = create("CustomVar", {
         if (i === start) {
             return i;
         }
-        this.setter(out, str.substring(start, i));
+        this.setter(out, str.substring(start, i), start, options);
         return i;
     },
 });
@@ -235,11 +272,12 @@ export const token_Array = create("Array", {
         this.tokens = tokens;
         this.optional = optional;
     },
-    consume: function (str, i, imax, out) {
+    consume: function (str, i, imax, out, options) {
         var obj, end, arr;
+        var start = i;
         while (true) {
             obj = {};
-            end = _consume(this.tokens, str, i, imax, obj, this.optional);
+            end = _consume(this.tokens, str, i, imax, obj, this.optional, options);
 
             if (i === end) {
                 if (arr == null) return i;
@@ -254,6 +292,17 @@ export const token_Array = create("Array", {
             i = end;
         }
         out[this.token] = arr;
+        if (options?.positions === true) {
+            out.attributes ??= [];
+
+
+            out.attributes.push({
+                type: "array",
+                name: this.token,
+                value: arr_flatten(arr?.map(x => x.attributes)),
+                pos: start
+            });
+        }
         return i;
     },
 });
@@ -278,9 +327,9 @@ export const token_Group = create("Group", {
         this.optional = optional;
         this.tokens = tokens;
     },
-    consume: function (str, i, imax, out) {
+    consume: function (str, i, imax, out, options) {
         var start = cursor_skipWhitespace(str, i, imax);
-        var end = _consume(this.tokens, str, start, imax, out, this.optional);
+        var end = _consume(this.tokens, str, start, imax, out, this.optional, options);
         return start === end ? i : end;
     },
 });

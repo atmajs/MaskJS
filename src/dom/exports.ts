@@ -6,10 +6,11 @@ import {
     dom_CONTROLLER,
     dom_SET,
     dom_STATEMENT,
-    dom_DECORATOR
+    dom_DECORATOR,
+    dom_COMMENT
 } from './NodeType';
 
-import { TextNode } from './TextNode';
+import { CommentNode, TextNode } from './TextNode';
 import { Fragment, HtmlFragment } from './Fragment';
 import { Node } from './Node';
 
@@ -26,11 +27,13 @@ export const Dom = {
     SET: dom_SET,
     STATEMENT: dom_STATEMENT,
     DECORATOR: dom_DECORATOR,
+    COMMENT: dom_COMMENT,
 
     Node: Node,
     TextNode: TextNode,
     Fragment: Fragment,
     HtmlFragment: HtmlFragment,
     Component: ComponentNode,
-    DecoratorNode: DecoratorNode
+    DecoratorNode: DecoratorNode,
+    CommentNode: CommentNode
 };

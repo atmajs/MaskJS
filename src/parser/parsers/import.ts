@@ -27,9 +27,9 @@ custom_Parsers_Transform[IMPORT] = function(current) {
     if (current.tagName === IMPORTS) {
         return null;
     }
-    
+
     var imports = new ImportsNode('imports', current);
-    current.appendChild(imports);    
+    current.appendChild(imports);
     return imports;
 };
 
@@ -38,7 +38,7 @@ var default_LINK = 'static',
 
 var lex_ = parser_ObjectLexer(
     '?($$async(async|sync) )',
-    [ 
+    [
         '"$path"',
         'from |("$path"$$namespace<accessor>)',
         '* as $alias from |("$path"$$namespace<accessor>)',
@@ -81,6 +81,7 @@ var ImportNode = class_create({
         this.link = obj.link || default_LINK;
         this.mode = obj.mode || default_MODE;
         this.parent = parent;
+        this.attributes = obj.attributes;
     },
     stringify: function(){
         var from = " from ",
@@ -100,7 +101,7 @@ var ImportNode = class_create({
             if (link !== default_LINK) from += ' ' + link;
             if (mode !== default_MODE) from += ' ' + mode;
         }
-        
+
         if (this.moduleType != null) {
             from += ' as ' + this.moduleType;
         }

@@ -4,7 +4,7 @@ import { builder_build } from '@core/builder/exports';
 import { is_Array } from '@utils/is';
 import { log_error, log_warn } from '@core/util/reporters';
 import { Dom } from '@core/dom/exports';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 
 const FOR_OF_ITEM = 'for..of::item';

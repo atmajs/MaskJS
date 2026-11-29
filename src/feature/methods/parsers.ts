@@ -6,19 +6,20 @@ import { parser_error } from '@core/util/reporters';
 import { nodeMethod_getSource, nodeMethod_compile } from './node-method';
 
 function create(tagName) {
-    return function(str, i, imax, parent) {
-        var start = str.indexOf('{', i) + 1,
-            head = parseHead(
-                //tagName, str.substring(i, start - 1)
-                tagName,
-                str,
-                i,
-                start
-            );
+    return function(str, i, imax, parent, options) {
+        let start = str.indexOf('{', i) + 1;
+        let head = parseHead(
+            //tagName, str.substring(i, start - 1)
+            tagName,
+            str,
+            i,
+            start,
+            options
+        );
         if (head == null) {
             parser_error('Method head syntax error', str, i);
         }
-        var end = cursor_groupEnd(str, start, imax, 123, 125),
+        let end = cursor_groupEnd(str, start, imax, 123, 125),
             body = str.substring(start, end),
             node =
                 head == null
@@ -28,14 +29,14 @@ function create(tagName) {
     };
 }
 
-var parseHead;
+let parseHead;
 (function() {
-    var lex_ = parser_ObjectLexer(
+    let lex_ = parser_ObjectLexer(
         '?($$flags{async:async;binding:private|public;self:self;static:static})$$methodName<accessor>? (?$$args[$$prop<token>?(? :? $$type<accessor>)](,))? '
     );
-    parseHead = function(name, str, i, imax) {
-        var head = new MethodHead();
-        var end = lex_(str, i, imax, head, true);
+    parseHead = function(name, str, i, imax, options) {
+        let head = new MethodHead();
+        let end = lex_(str, i, imax, head, true, options);
         return end === i ? null : head;
     };
 })();
@@ -46,7 +47,7 @@ function MethodHead() {
     this.binding = null;
 }
 
-var MethodNode = class_create(Dom.Component.prototype, {
+let MethodNode = class_create(Dom.Component.prototype, {
     name: null,
     body: null,
     args: null,
@@ -73,6 +74,7 @@ var MethodNode = class_create(Dom.Component.prototype, {
 
         this.body = body;
         this.parent = parent;
+        this.attributes = head.attributes;
     },
     getFnSource: function() {
         return nodeMethod_getSource(this, null, this.parent);
@@ -81,14 +83,14 @@ var MethodNode = class_create(Dom.Component.prototype, {
         return nodeMethod_compile(this, model, owner);
     },
     getFnName: function() {
-        var tag = this.tagName,
+        let tag = this.tagName,
             name = this.name;
         return tag === 'event' || tag === 'pipe'
             ? name.replace(/[^\w_$]/g, '_')
             : name;
     },
     stringify: function(stream) {
-        var str = this.tagName + ' ';
+        let str = this.tagName + ' ';
         if (this.flagSelf) str += 'self ';
         if (this.flagAsync) str += 'async ';
         if (this.flagPublic) str += 'public ';

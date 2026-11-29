@@ -6,13 +6,13 @@ export function _appendChild(el){
 		return;
 	}
 
-	var length = nodes.length;
-	if (length !== 0) {
-		var prev = nodes[length - 1];
-		if (prev != null) {
-			prev.nextSibling = el;
-		}
-	}
+    var length = nodes.length;
+    if (length !== 0) {
+        var prev = nodes[length - 1];
+        if (prev != null) {
+            prev.nextSibling = el;
+        }
+    }
 
-	nodes.push(el);
+    nodes.push(el);
 }

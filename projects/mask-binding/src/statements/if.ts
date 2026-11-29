@@ -1,7 +1,7 @@
 import { is_NODE, is_Observable, is_PromiseLike } from '@utils/is'
 import { _document } from '@utils/refs'
 
-import { INode } from '@core/dom/INode'
+import { INode } from '@core/dom/NodeType'
 import { els_toggleVisibility, el_renderPlaceholder } from '@core/statements/utils'
 import { dom_insertBefore } from '@core/util/dom'
 import { customTag_register } from '@core/custom/tag'

@@ -1,14 +1,15 @@
 import { cursor_skipWhitespace, cursor_quoteEnd, cursor_goToWhitespace, cursor_groupEnd } from '@core/parser/cursor';
 
-export function parser_parseAttr (str, start, end) {
-    var attr = {},
-        i = start,
-        key, val, c;
+export function parser_parseAttr (str: string, start: number, end: number): Record<string, string> {
+    let attr = {};
+    let i = start;
+    let key: string;
+    let c: number;
     while (i < end) {
         i = cursor_skipWhitespace(str, i, end);
-        if (i === end)
+        if (i === end) {
             break;
-
+        }
         start = i;
         for (; i < end; i++) {
             c = str.charCodeAt(i);
@@ -43,12 +44,15 @@ export function parser_parseAttr (str, start, end) {
     return attr;
 };
 
-export function parser_parseAttrObject (str, i, imax, attr) {
-    var state_KEY = 1,
-        state_VAL = 2,
-        state_END = 3,
-        state = state_KEY,
-        token, index, key, c;
+export function parser_parseAttrObject (str: string, i: number, imax: number, attr: Record<string, string>): number {
+    const state_KEY = 1;
+    const state_VAL = 2;
+    const state_END = 3;
+    let state = state_KEY;
+    let token: string;
+    let index: number;
+    let key: string;
+    let c: number;
 
     outer: while (i < imax) {
         i = cursor_skipWhitespace(str, i, imax);

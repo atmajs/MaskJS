@@ -6,7 +6,7 @@ import { parser_cfg_ContentTags } from '../config';
 import { parser_parseAttrObject } from '../mask/partials/attributes';
 import { parser_parse } from '../mask/parser';
 import { parser_ensureTemplateFunction } from '../interpolation';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 declare let require;
 
@@ -22,8 +22,8 @@ let DOCTYPE = 'DOCTYPE';
  * @method parseHtml
  */
 export function parser_parseHtml (str) {
-    let tripple = parser_parseHtmlPartial(str, 0, false);
-    return tripple[0];
+    let triple = parser_parseHtmlPartial(str, 0, false);
+    return triple[0];
 };
 export function parser_parseHtmlPartial (str: string, index: number, exitEarly: boolean) {
     let current: any = new Dom.HtmlFragment();

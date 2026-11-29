@@ -4,7 +4,7 @@ import { _renderPlaceholder, _compo_initAndBind } from '../utils';
 import { builder_build } from '@core/builder/exports';
 import { ALoopBoundStatement } from '../base/ALoopBoundStatement';
 import type { StatementEach } from '@core/statements/each';
-import type { INode } from '@core/dom/INode';
+import type { INode } from '@core/dom/NodeType';
 
 
 

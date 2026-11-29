@@ -3,7 +3,7 @@ import { custom_Statements, custom_Tags } from '@core/custom/exports';
 import { builder_build } from '@core/builder/exports';
 import { compo_addChild } from '@core/util/compo';
 import { _document } from '@utils/refs';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 import type { ObservableIf } from '@project/mask-binding/src/statements/if'
 
 let ObservableIfCtor = null as typeof ObservableIf;

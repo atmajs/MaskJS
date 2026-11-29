@@ -1,4 +1,4 @@
-import { INode } from '@core/dom/INode'
+import { INode } from '@core/dom/NodeType'
 import { ParametersFromSecond } from '@core/types/Parameters';
 
 interface ISignals<TSignals extends Record<keyof TSignals, <TSender = any>(sender: TSender, ...args: any[]) => any>> {

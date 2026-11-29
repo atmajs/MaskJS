@@ -2,7 +2,7 @@ import { parser_parse } from '@core/parser/exports';
 import '@core/feature/methods/exports'
 
 import { mask_nodesToArray } from '@core/feature/modules/utils/mask-module';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 import { ImportConverter } from './converters/Import';
 import { EmbeddedModuleConverter } from './converters/EmbeddedModuleConverter';
 import { DefineConverter } from './converters/DefineConverter';

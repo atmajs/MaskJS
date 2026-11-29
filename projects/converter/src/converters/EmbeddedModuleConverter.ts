@@ -1,4 +1,4 @@
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 export const EmbeddedModuleConverter = {
     convert (node: INode, stream?) {

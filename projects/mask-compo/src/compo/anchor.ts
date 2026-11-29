@@ -19,7 +19,9 @@ export const Anchor = {
 
         let ownerId;
         do {
-            let id = el.getAttribute('x-compo-id');
+            let id = typeof el.getAttribute === 'function'
+                ? el.getAttribute('x-compo-id')
+                : null;
             if (id != null) {
                 if (ownerId == null) {
                     ownerId = id;

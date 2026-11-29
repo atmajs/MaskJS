@@ -6,7 +6,7 @@ import { _Array_slice } from '@utils/refs';
 import { expression_evalStatements } from '@project/expression/src/exports';
 import { compo_attach } from '@compo/util/compo';
 import { IComponent } from '@compo/model/IComponent';
-import { INode } from '@core/dom/INode';
+import { INode } from '@core/dom/NodeType';
 
 
 _create('signal');
