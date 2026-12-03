@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Programmatic MaskJS rendering</title>
+</head>
+<body>
+    <main id="app"></main>
+    <script src="/lib/mask.js"></script>
+    <script>
+        (async function () {
+            const owner = new mask.Component();
+            const template = `
+                define Greeting {
+                    slot domInsert () {
+                        this.$[0].setAttribute('data-inserted', 'true');
+                    }
+                    p > 'Hello ~[name]'
+                }
+                Greeting;
+            `;
+            const dom = await mask.renderAsync(template, { name: 'Ada' }, null, null, owner);
+            document.querySelector('#app').appendChild(dom);
+            mask.Component.signal.emitIn(owner, 'domInsert');
+        }()).catch(console.error);
+    </script>
+</body>
+</html>

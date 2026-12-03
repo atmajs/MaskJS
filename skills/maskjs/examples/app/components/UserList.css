@@ -1,0 +1,19 @@
+.user-list {
+    max-width: 32rem;
+    padding: 1rem;
+    border: 1px solid #ccc;
+    font-family: system-ui, sans-serif;
+}
+
+.user-list .user-row {
+    margin-block: 0.5rem;
+}
+
+.user-list .error {
+    color: #a00;
+}
+
+.user-list button:focus-visible {
+    outline: 2px solid #2862b2;
+    outline-offset: 2px;
+}

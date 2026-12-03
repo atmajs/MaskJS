@@ -1,0 +1,10 @@
+define UserRow (user) {
+    slot choose () {
+        this.emitOut('userSelected', user);
+        return false;
+    }
+
+    li.user-row {
+        button type='button' x-signal='click: choose' > '~[user.name]'
+    }
+}

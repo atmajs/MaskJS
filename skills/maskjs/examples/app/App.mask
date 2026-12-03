@@ -1,0 +1,13 @@
+import * as UserService from './services/UserService.js';
+import UserList from './components/UserList.mask';
+
+define App {
+    function onRenderStart () {
+        this.scope = { userService: UserService };
+    }
+
+    main {
+        h1 > 'Application composed in Mask'
+        UserList;
+    }
+}

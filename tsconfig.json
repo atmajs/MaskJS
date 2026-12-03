@@ -4,6 +4,7 @@
         "ts_temp"
     ],
     "compilerOptions": {
+        "lib": ["es2019", "dom", "dom.iterable", "scripthost"],
         "experimentalDecorators": true,
         "baseUrl": "./",
         "paths": {

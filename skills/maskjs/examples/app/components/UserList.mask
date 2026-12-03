@@ -1,0 +1,36 @@
+import UserListController from './UserListController.js';
+import UserRow from './UserRow.mask';
+import from './UserList.css';
+
+define UserList extends UserListController {
+    slot refresh () {
+        this.reload();
+        return false;
+    }
+
+    slot userSelected (sender, user) {
+        this.model.selected = user.name;
+        return false;
+    }
+
+    slot domInsert () {
+        this.$.find('.refresh')[0].focus();
+    }
+
+    section.user-list {
+        h2 > 'Users'
+        button.refresh type='button' x-signal='click: refresh' > 'Refresh'
+        +if (loading) {
+            p role='status' > 'Loading users...'
+        }
+        +if (error) {
+            p.error role='alert' > '~[bind: error]'
+        }
+        ul {
+            +for (user of users) {
+                UserRow(user);
+            }
+        }
+        p.selection > 'Selected: ~[bind: selected]'
+    }
+}
